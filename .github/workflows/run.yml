@@ -1,0 +1,24 @@
+name: Auto Fill Forms
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # يشتغل تلقائياً كل 30 دقيقة
+  workflow_dispatch:          # زر للتشغيل اليدوي وقت ما بدك
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run bot
+        run: python bot.py
