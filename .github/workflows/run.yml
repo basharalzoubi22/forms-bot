@@ -2,8 +2,8 @@ name: Auto Fill Forms
 
 on:
   schedule:
-- cron: '17 * * * *'   # يشتغل تلقائياً كل ساعة عند الدقيقة 17
-workflow_dispatch:          # زر للتشغيل اليدوي وقت ما بدك
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 jobs:
   run-bot:
