@@ -176,30 +176,19 @@ def send_response(url, data, name, note):
         print(f"Error {name}: {e}")
 
 # اختيار عشوائي تماماً بدون أي نمط تناوب ثابت
+# إرسال رد واحد فقط كحد أقصى في التشغيلة (إما إنجليزي أو عربي أو تخطي)
 is_ar_sleep = (1 <= hour < 7) or (hour == 7 and now_jo.minute < 30)
 
 if is_ar_sleep:
-    # في ساعات الفجر: الإنجليزي فقط يعمل أحياناً (بسبب فرق التوقيت العالمي)
-    en_n = random.choices([0, 1], weights=[60, 40], k=1)[0]
-    ar_n = 0
+    choice = random.choices(["en", "skip"], weights=[35, 65], k=1)[0]
 else:
-    en_n = random.choices([0, 1, 2], weights=[50, 40, 10], k=1)[0]
-    ar_n = random.choices([0, 1, 2], weights=[50, 40, 10], k=1)[0]
+    choice = random.choices(["en", "ar", "skip"], weights=[35, 35, 30], k=1)[0]
 
-tasks = ["en"] * en_n + ["ar"] * ar_n
-random.shuffle(tasks)
-
-if not tasks:
-    print(f"[{now_jo.strftime('%H:%M')}] ⏭️ تخطي عشوائي لهذه الساعة.")
-    raise SystemExit(0)
-
-# انتظار عشوائي قبل أول رد، وبين كل رد والذي يليه (من 4 إلى 20 دقيقة)
-for i, lang in enumerate(tasks):
-    wait_sec = random.randint(60, 1500) if i == 0 else random.randint(240, 1200)
-    time.sleep(wait_sec)
-    if lang == "en":
-        d, note = get_form_en_data()
-        send_response(FORM_EN_URL, d, "English", note)
-    else:
-        d, note = get_form_ar_data()
-        send_response(FORM_AR_URL, d, "Arabic", note)
+if choice == "en":
+    d, note = get_form_en_data()
+    send_response(FORM_EN_URL, d, "English", note)
+elif choice == "ar":
+    d, note = get_form_ar_data()
+    send_response(FORM_AR_URL, d, "Arabic", note)
+else:
+    print(f"[{now_jo.strftime('%H:%M')}] تخطي عشوائي لهذه الفترة.")
