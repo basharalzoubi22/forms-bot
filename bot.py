@@ -12,9 +12,9 @@ hour = now_jo.hour
 FORM_EN_URL = "https://docs.google.com/forms/d/e/1FAIpQLScTkNLDRu59NbigazkEeHmzEIVsoOdzZVxaI_uJLQPV_3LQ8w/formResponse"
 FORM_AR_URL = "https://docs.google.com/forms/d/e/1FAIpQLScSgc4pIeYtWbyqQ9bei_ygR6bSrE403Rc4W6Jtn53aEpsmhA/formResponse"
 
-# أرقام حقول سؤال الانتباه
-ATTENTION_KEY_EN = "entry.934406140"
-ATTENTION_KEY_AR = "entry.1250551017"
+# أرقام حقول سؤال الانتباه الصحيحة (السطر الثاني في القسم السادس - رقم 21)
+ATTENTION_KEY_EN = "entry.1562490138"
+ATTENTION_KEY_AR = "entry.2000083377"
 
 COUNTRIES_EN = ["USA", "United Kingdom", "Canada", "Germany", "Jordan", "UAE", "Saudi Arabia", "Netherlands", "Australia", "India"]
 WEIGHTS_EN   = [22, 18, 12, 10, 10, 8, 7, 5, 4, 4]
@@ -28,11 +28,9 @@ def generate_construct_items(count, mean_shift=0.0, lang="en", straight_line_val
         if lang == "en"
         else ["لا أوافق بشدة", "لا أوافق", "محايد", "أوافق", "أوافق بشدة"]
     )
-    # إذا كان الرد مستعجلاً (استجابة مسطحة غير صالحة)
     if straight_line_val is not None:
         return [opts[straight_line_val] for _ in range(count)]
 
-    # رد طبيعي متسق إحصائياً (Cronbach's Alpha > 0.78)
     latent = max(0.0, min(4.0, random.gauss(2.65 + mean_shift, 0.82)))
     items = []
     for _ in range(count):
@@ -46,11 +44,11 @@ def get_form_en_data():
         weights=[32, 40, 28], k=1
     )[0]
 
-    # تحديد نوع الرد: 88% صالح، 12% غير صالح (بأشكال طبيعية مختلفة)
+    # تحديد نوع الرد: 86% صالح، 14% غير صالح (بأشكال طبيعية مختلفة)
     r = random.random()
-    is_straight_line = (r < 0.03)          # 3% يعبئون نفس الخيار في كل العبارات
-    is_logic_error   = (0.03 <= r < 0.07)  # 4% تناقض منطقي في الموقف
-    pass_att         = not (0.07 <= r < 0.14) # 7% يفشلون في سؤال الانتباه
+    is_straight_line = (r < 0.03)
+    is_logic_error   = (0.03 <= r < 0.07)
+    pass_att         = not (0.07 <= r < 0.14)
 
     if is_logic_error:
         scenario = ("Check the figures myself before any decision", "Branch B")
@@ -72,8 +70,9 @@ def get_form_en_data():
     p3 = generate_construct_items(4, mean_shift=-0.10, lang="en", straight_line_val=sl_val)
     p4 = generate_construct_items(3, mean_shift=+0.30, lang="en", straight_line_val=sl_val)
     p5 = generate_construct_items(4, mean_shift=+0.20, lang="en", straight_line_val=sl_val)
-    p6_blue = generate_construct_items(2, mean_shift=-0.35, lang="en", straight_line_val=sl_val)
 
+    # القسم السادس (3 عبارات: أزرق 1، سؤال انتباه، أزرق 2)
+    blue_items = generate_construct_items(2, mean_shift=-0.25, lang="en", straight_line_val=sl_val)
     att_val = "Disagree" if pass_att else random.choice(["Neutral", "Agree", "Strongly agree"])
 
     likert_keys = [
@@ -84,14 +83,14 @@ def get_form_en_data():
         "entry.2093992217", "entry.1245425637", "entry.659628754", "entry.108112480",
         "entry.252721407", "entry.1562490138", "entry.424878712"
     ]
-    likert_vals = p1 + p2 + p3 + p4 + p5 + [p6_blue[0], p6_blue[1], "Neutral"]
+    likert_vals = p1 + p2 + p3 + p4 + p5 + [blue_items[0], att_val, blue_items[1]]
 
     data = {
         "entry.1066115111": q1,
         "entry.1569830983": scenario[0],
         "entry.1397085902": scenario[1],
         "entry.1472529228": random.choices(["Male", "Female"], weights=[52, 48], k=1)[0],
-        "entry.1930610009": random.choices(["Under 25", "25-34", "35-44", "45 or older"], weights=[15, 38, 30, 17], k=1)[0],
+        "entry.1930610009": random.choices(["Under 25", "25 - 34", "35 - 44", "45 or older"], weights=[15, 38, 30, 17], k=1)[0],
         "entry.1346628897": random.choices(["Employee", "Supervisor or head of section", "Manager", "Senior management or business owner"], weights=[35, 25, 25, 15], k=1)[0],
         "entry.1707548508": random.choices(["Private sector", "Public sector", "Education and universities", "Banking and finance", "Health", "Technology and telecom"], weights=[30, 15, 12, 15, 10, 18], k=1)[0],
         "entry.420974545": "__other_option__",
@@ -135,8 +134,9 @@ def get_form_ar_data():
     p3 = generate_construct_items(4, mean_shift=+0.18, lang="ar", straight_line_val=sl_val)
     p4 = generate_construct_items(3, mean_shift=+0.22, lang="ar", straight_line_val=sl_val)
     p5 = generate_construct_items(4, mean_shift=+0.02, lang="ar", straight_line_val=sl_val)
-    p6_blue = generate_construct_items(2, mean_shift=-0.20, lang="ar", straight_line_val=sl_val)
 
+    # القسم السادس (3 عبارات: أزرق 1، سؤال انتباه، أزرق 2)
+    blue_items = generate_construct_items(2, mean_shift=-0.20, lang="ar", straight_line_val=sl_val)
     att_val = "لا أوافق" if pass_att else random.choice(["محايد", "أوافق", "أوافق بشدة"])
 
     likert_keys = [
@@ -147,7 +147,7 @@ def get_form_ar_data():
         "entry.445803132", "entry.227822468", "entry.1250551017", "entry.259751198",
         "entry.880155360", "entry.2000083377", "entry.1289127945"
     ]
-    likert_vals = p1 + p2 + p3 + p4 + p5 + [p6_blue[0], p6_blue[1], "محايد"]
+    likert_vals = p1 + p2 + p3 + p4 + p5 + [blue_items[0], att_val, blue_items[1]]
 
     data = {
         "entry.1282648650": q1,
@@ -175,7 +175,6 @@ def send_response(url, data, name, note):
     except Exception as e:
         print(f"Error {name}: {e}")
 
-# اختيار عشوائي تماماً بدون أي نمط تناوب ثابت
 # إرسال رد واحد فقط كحد أقصى في التشغيلة (إما إنجليزي أو عربي أو تخطي)
 is_ar_sleep = (1 <= hour < 7) or (hour == 7 and now_jo.minute < 30)
 
